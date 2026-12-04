@@ -11,6 +11,9 @@
 --   E1 space, E2 drift,
 --   E3 tone, K2 freeze,
 --   K3 clear
+-- arc: rings 1-3 as E1-E3,
+-- ring 4 record level
+-- (K1: chaos), push: freeze
 --
 -- source: a sound file
 -- (default) or the input.
@@ -77,6 +80,15 @@ local msg, msg_time = "", 0
 local clearing = false
 local turn_row, turn_time = 0, -10 -- which encoder moved last, for the screen
 local space
+
+-- arc: rings 1-3 do what E1-E3 do (K1 layer too), ring 4 is an extra knob.
+-- Ring n also shows loop n going round, with a tail as long as on screen.
+local g_arc = arc.connect()
+local ARC_MAIN = {"feedback", "blur", "tempo", "rec_level"}
+local ARC_ALT = {"space", "drift", "tone", "chaos"}
+local ARC_TURN = 1024              -- arc counts in one full turn
+local arc_acc = 0                  -- speed is whole %, so collect the counts
+local arc_turned = {-10, -10, -10, -10}
 
 local function is_prime(n)
   if n < 2 then return false end
@@ -392,6 +404,82 @@ local function auto_record()
   end
 end
 
+-- one full turn of a ring covers a control's whole range. Controls move in
+-- raw 0-1 steps (so tone's exp curve feels the same as on E3); speed is a
+-- whole-% number, so counts collect until they make a step.
+local function arc_delta(n, d)
+  local id = (alt and ARC_ALT or ARC_MAIN)[n]
+  if not id then return end
+  arc_turned[n] = util.time()
+  if n <= 3 then turn_row, turn_time = n, util.time() end
+  if id == "tempo" then
+    arc_acc = arc_acc + d * 150 / ARC_TURN
+    local step = arc_acc >= 0 and math.floor(arc_acc) or math.ceil(arc_acc)
+    if step ~= 0 then
+      arc_acc = arc_acc - step
+      params:delta("tempo", step)
+    end
+  else
+    params:set_raw(id, util.clamp(params:get_raw(id) + d / ARC_TURN, 0, 1))
+  end
+  if n == 4 then
+    note((alt and "chaos " or "rec lvl ") .. string.format("%.2f", params:get(id)):gsub("^0", ""))
+  end
+end
+
+local function arc_key(n, z)
+  if z == 1 then params:set("freeze", 1 - params:get("freeze")) end
+end
+
+-- LEDs: led 1 is at the top and they count clockwise, like the screen's
+-- rings. Each ring: a dim bar for the value, and loop n's head with a tail.
+-- While a ring turns, its bar lights up and the head steps back.
+local function arc_redraw()
+  if not g_arc.device then return end
+  local s = cur_size()
+  local rec = params:get("record") == 1
+  local frozen = params:get("freeze") == 1
+  local rev = params:get("reverse") == 1
+  local tail = math.floor((40 + 260 * params:get("feedback")) / 360 * 64 + 0.5)
+  local now = util.time()
+  for n = 1, NUM do
+    local lv = {}
+    for k = 1, 64 do lv[k] = 0 end
+    local turning = now - arc_turned[n] < 1.5
+    local bar = turning and 10 or 3
+    local id = (alt and ARC_ALT or ARC_MAIN)[n]
+    if id == "tempo" then
+      -- 0% at the top: faster fills clockwise, slower anticlockwise,
+      -- 32 LEDs (half the ring) for 100%
+      local t = params:get("tempo")
+      local count = math.floor(math.abs(t) * 32 / 100 + 0.5)
+      for k = 0, count - 1 do
+        local i = t >= 0 and (k % 64) + 1 or ((-1 - k) % 64) + 1
+        lv[i] = bar
+      end
+      lv[1] = math.max(lv[1], bar)
+    else
+      local count = math.floor(params:get_raw(id) * 64 + 0.5)
+      for k = 1, count do lv[k] = bar end
+    end
+    local t = ((phase[n] - START[n]) / len[s][n]) % 1
+    local head = math.floor(t * 64) % 64
+    local head_lv = turning and 4 or (rec and 15 or 9)
+    if not frozen and not turning then
+      -- the tail trails behind the head: anticlockwise of it, or clockwise
+      -- when reversed (the head runs the other way)
+      for k = 1, tail do
+        local i = ((rev and head + k or head - k) % 64) + 1
+        local fade = math.floor(9 * (1 - k / (tail + 1)) + 0.5)
+        lv[i] = math.max(lv[i], fade)
+      end
+    end
+    lv[head + 1] = math.max(lv[head + 1], head_lv)
+    for k = 1, 64 do g_arc:led(n, k, lv[k]) end
+  end
+  g_arc:refresh()
+end
+
 function init()
   for s = 1, 3 do
     len[s], primes[s] = {}, {}
@@ -409,7 +497,9 @@ function init()
   -- no file to play (the default is missing): listen to the input instead
   if file_len == 0 and params:get("source") == 1 then params:set("source", 2) end
 
-  local m = metro.init(tick, 1 / 30)
+  g_arc.delta = arc_delta
+  g_arc.key = arc_key
+  local m = metro.init(function() tick(); arc_redraw() end, 1 / 30)
   m:start()
   local r = metro.init(function() redraw() end, 1 / 15)
   r:start()

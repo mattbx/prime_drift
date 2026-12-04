@@ -35,12 +35,23 @@ prime_drift records a sound into four tape loops and lets them overdub themselve
   - K2 - freeze (nothing decays, nothing new comes in)
   - K3 - clear
 
+With an arc, rings 1-3 do the same as E1-E3 (hold K1 for the second layer), and ring 4 adds a fourth knob. One full turn covers the whole range.
+
+| ring | turn | hold K1 + turn |
+|---|---|---|
+| 1 | feedback | space |
+| 2 | blur | drift |
+| 3 | speed | tone |
+| 4 | record level | chaos |
+
+Pushing a ring (on arcs that push) freezes or unfreezes. Each ring also shows its own loop: ring 1 is the shortest. A bright dot runs round with the loop and drags a tail that gets longer as feedback goes up, and a dim bar from the top shows the ring's value (speed grows clockwise for faster, anticlockwise for slower). The bar lights up while you turn. The tails stop when frozen, and the dots dim when record is off.
+
 On the screen, the four loops are rings around one centre, shortest inside. Each head drags a tail that gets longer as feedback goes up. Your values sit on the right, and the row you're turning lights up. The top right shows what's happening: rec, frz, clear, auto, rev.
 
 ## params
 
 - **feedback, blur, drift, space, speed, tone** - as on the encoders
-- **chaos** - how much the Lorenz attractor bends the drift
+- **chaos** - how much the Lorenz attractor bends the drift (also arc ring 4 with K1)
 - **size** - S, M or L sets of prime loop lengths
 - **reverse, record, freeze** - as on the keys
 - **auto record** - switches record on and off at random times, so the loops keep catching new material
@@ -50,7 +61,7 @@ On the screen, the four loops are rings around one centre, shortest inside. Each
 - **wet level** - the loops in the output
 - **source** - file, input or both
 - **file** - any sound file (up to 60 s is used)
-- **record level** - how loud the source is written into the loops
+- **record level** - how loud the source is written into the loops (also arc ring 4)
 - **dry level** - the file straight to the output
 - **clear loops** - the same as K1 + K3
 
