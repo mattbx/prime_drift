@@ -4,7 +4,7 @@ tape loop drifter for norns - four softcut loops at prime lengths that never lin
 
 prime_drift records a sound into four tape loops and lets them overdub themselves. Each loop length is rounded to a prime number of samples, so the four loops share no common factor and only line up again after a very long time: the mix keeps shifting and never repeats audibly. Blur bleeds each loop into its partner on the other side, slow LFOs bent by a Lorenz attractor drift the loops around the stereo field, and one space knob opens up norns' reverb. Freeze holds everything as it is, clear wipes it, and auto record grabs new bits of the source on its own.
 
-![prime_drift on norns](prime_drift.gif)
+![prime_drift on norns](prime_drift.png)
 
 **work in progress** - playable and stable in testing, the sound and controls are still being tuned.
 
