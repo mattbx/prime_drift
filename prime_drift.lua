@@ -13,7 +13,7 @@
 --   K3 clear
 -- arc: rings 1-3 as E1-E3,
 -- ring 4 record level
--- (K1: chaos), push: record
+-- (K1: chaos), push: freeze
 --
 -- source: a sound file
 -- (default) or the input.
@@ -427,10 +427,8 @@ local function arc_delta(n, d)
   end
 end
 
--- push: record on / off, the same as K2. Any ring's push (2011 arcs push
--- per ring) or the single key (2025 arcs) does the same thing.
 local function arc_key(n, z)
-  if z == 1 then params:set("record", 1 - params:get("record")) end
+  if z == 1 then params:set("freeze", 1 - params:get("freeze")) end
 end
 
 -- LEDs: led 1 is at the top and they count clockwise, like the screen's

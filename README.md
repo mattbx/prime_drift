@@ -44,7 +44,7 @@ With an arc, rings 1-3 do the same as E1-E3 (hold K1 for the second layer), and 
 | 3 | speed | tone |
 | 4 | record level | chaos |
 
-Pushing (any ring, or the single key on newer arcs) turns record on or off, like K2. Each ring also shows its own loop: ring 1 is the shortest. A bright dot runs round with the loop and drags a tail that gets longer as feedback goes up, and a dim bar from the top shows the ring's value (speed grows clockwise for faster, anticlockwise for slower). The bar lights up while you turn. The tails stop when frozen, and the dots dim when record is off.
+Pushing a ring (on arcs that push) freezes or unfreezes. Each ring also shows its own loop: ring 1 is the shortest. A bright dot runs round with the loop and drags a tail that gets longer as feedback goes up, and a dim bar from the top shows the ring's value (speed grows clockwise for faster, anticlockwise for slower). The bar lights up while you turn. The tails stop when frozen, and the dots dim when record is off.
 
 On the screen, the four loops are rings around one centre, shortest inside. Each head drags a tail that gets longer as feedback goes up. Your values sit on the right, and the row you're turning lights up. The top right shows what's happening: rec, frz, clear, auto, rev.
 
